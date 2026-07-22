@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PATLITE SAP-520PB-M GitHub Edition</title>
+    <title>PATLITE SAP-520PB-M GitHub Edition v2</title>
     <style>
         body {
             background-color: #151515;
@@ -122,24 +122,21 @@
 <div class="amplifier">
     <div class="brand-header">
         <span class="brand-logo">PATLITE</span>
-        <span id="statusLabel" class="status-text">🟢 GitHub安全モード起動：マイク・音源対応完了</span>
+        <span id="statusLabel" class="status-text">🟢 GitHub直送モード：音源の読み込み成功</span>
         <span>SAP-520PB-M</span>
     </div>
     
     <div class="panel-grid">
-        <!-- 1段目 -->
         <button class="btn-power">電源<br><span>□ ON/OFF</span></button>
         <button id="btn-light" class="btn-red" onclick="toggleLight()">((( 🚨 )))<br><span>警光灯・緊光灯</span></button>
         <button class="btn-black"></button> 
         <button id="btn-4s" class="btn-black" onclick="pressSirenButton('4s')">4秒<br><span>自動</span></button>
         <button id="btn-8s" class="btn-black" onclick="pressSirenButton('8s')">8秒<br><span>自動</span></button>
         
-        <!-- 手動長押し -->
         <button id="btn-manual" class="btn-black" 
                 onmousedown="startManual()" onmouseup="stopManual()" 
                 ontouchstart="startManual()" ontouchend="stopManual()">🖐 手動<br><span>（長押し）</span></button>
         
-        <!-- 2段目 -->
         <div id="micBtn" class="mic-container" onclick="toggleMic()">
             <span>🎤 マイク</span>
             <div class="mic-jack"></div>
@@ -152,11 +149,11 @@
     </div>
 </div>
 <script>
-    // 🎧 あなたの共有フォルダから直接安全に引き抜くURL
+    // 🎧 ドライブではなく、GitHub内の同じフォルダに置いたMP3ファイルを直接呼び出すように変更しました
     const MP3_URLS = {
-        'start': 'https://google.com', // 最初.mp3
-        '4s': 'https://google.com',       // ４.mp3
-        '8s': 'https://google.com'        // 8.mp3
+        'start': './saisyo.mp3', // 最初.mp3 をこの英字名で保存します
+        '4s': './4s.mp3',       // ４.mp3 をこの英字名で保存します
+        '8s': './8s.mp3'        // 8.mp3 をこの英字名で保存します
     };
 
     let currentAudio = null;
@@ -165,7 +162,6 @@
     let isFootLinkOn = false;
     let isManualActive = false;
 
-    // マイク用の音声処理オブジェクト
     let micStream = null;
     let audioCtx = null;
     let micSource = null;
@@ -182,7 +178,6 @@
         document.getElementById('btn-foot').classList.toggle('active', isFootLinkOn);
     }
 
-    // 🎙️ GitHub環境で100%起動するマイク拡声処理
     async function toggleMic() {
         if (!audioCtx) {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -195,28 +190,26 @@
             if (micGain) micGain.disconnect();
             isMicOn = false;
             micBtn.classList.remove('active');
-            if (currentAudio) currentAudio.volume = 1.0; // サイレン音量を戻す
+            if (currentAudio) currentAudio.volume = 1.0; 
         } else {
             try {
-                // GitHub Pagesならセキュリティに引っかからずマイクが起動します
                 micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 micSource = audioCtx.createMediaStreamSource(micStream);
                 micGain = audioCtx.createGain();
-                micGain.gain.setValueAtTime(1.8, audioCtx.currentTime); // マイク音量
+                micGain.gain.setValueAtTime(1.8, audioCtx.currentTime); 
                 
                 micSource.connect(micGain);
                 micGain.connect(audioCtx.destination);
                 
                 isMicOn = true;
-                micBtn.classList.add('active');
-                if (currentAudio) currentAudio.volume = 0.2; // アナウンス中の減音
+                micBtn.add('active');
+                if (currentAudio) currentAudio.volume = 0.2; 
             } catch (err) {
                 alert('マイクを起動できませんでした: ' + err);
             }
         }
     }
 
-    // 自動サイレンボタン（4秒/8秒）
     function pressSirenButton(mode) {
         if (currentMode === mode) {
             stopAll();
@@ -227,12 +220,10 @@
         currentMode = mode;
         document.getElementById(`btn-${mode}`).classList.add('active');
 
-        // 最初.mp3（立ち上がり音）を流す
         currentAudio = new Audio(MP3_URLS['start']);
         if (isMicOn) currentAudio.volume = 0.2;
         currentAudio.play();
 
-        // 終わったら4秒か8秒のループ音にリレー
         currentAudio.onended = function() {
             if (currentMode === mode) {
                 currentAudio = new Audio(MP3_URLS[mode]);
@@ -243,18 +234,15 @@
         };
     }
 
-    // 🖐 手動長押し（足踏み連動ギミック搭載）
     function startManual() {
         if (isManualActive) return;
         isManualActive = true;
 
-        // 🚨 足踏み連動がONで、自動サイレンが鳴っているときは超高速交差点モードに変貌
         if (currentMode && (currentMode === '4s' || currentMode === '8s') && isFootLinkOn) {
             if (currentAudio) {
                 currentAudio.pause();
-                // 一時的に4秒周期を止めて、2倍速のテンポのように聞こえる4秒音をさらにショート再生
                 currentAudio = new Audio(MP3_URLS['4s']);
-                currentAudio.playbackRate = 2.0; // 音源を2倍速にして交差点風にする
+                currentAudio.playbackRate = 2.0; 
                 currentAudio.loop = true;
                 currentAudio.play();
             }
@@ -274,7 +262,6 @@
         isManualActive = false;
         document.getElementById('btn-manual').classList.remove('active');
 
-        // 足踏み連動から指を離した時は、元の自動サイレンに綺麗に戻す
         if (isFootLinkOn && (currentMode === '4s' || currentMode === '8s')) {
             const prevMode = currentMode;
             stopAll();
