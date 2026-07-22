@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PATLITE SAP-520PB-M GitHub Edition v2</title>
+    <title>PATLITE SAP-520PB-M GitHub Edition v3</title>
     <style>
         body {
             background-color: #151515;
@@ -122,7 +122,7 @@
 <div class="amplifier">
     <div class="brand-header">
         <span class="brand-logo">PATLITE</span>
-        <span id="statusLabel" class="status-text">🟢 GitHub直送モード：音源の読み込み成功</span>
+        <span id="statusLabel" class="status-text">🟢 GitHub直送モード：音源同期中</span>
         <span>SAP-520PB-M</span>
     </div>
     
@@ -149,11 +149,11 @@
     </div>
 </div>
 <script>
-    // 🎧 ドライブではなく、GitHub内の同じフォルダに置いたMP3ファイルを直接呼び出すように変更しました
+    // 🎧 アップロードされた実際のファイル名（4.mp3 / 8.mp3）に完全に合わせました
     const MP3_URLS = {
-        'start': './saisyo.mp3', // 最初.mp3 をこの英字名で保存します
-        '4s': './4s.mp3',       // ４.mp3 をこの英字名で保存します
-        '8s': './8s.mp3'        // 8.mp3 をこの英字名で保存します
+        'start': './saisyo.mp3', 
+        '4s': './4.mp3',       
+        '8s': './8.mp3'        
     };
 
     let currentAudio = null;
@@ -202,7 +202,7 @@
                 micGain.connect(audioCtx.destination);
                 
                 isMicOn = true;
-                micBtn.add('active');
+                micBtn.classList.add('active');
                 if (currentAudio) currentAudio.volume = 0.2; 
             } catch (err) {
                 alert('マイクを起動できませんでした: ' + err);
